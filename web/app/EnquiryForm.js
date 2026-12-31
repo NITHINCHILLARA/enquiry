@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 
-const API_URL = process.env.NEXT_PUBLIC_API_URL ?? 'http://localhost:4000';
+const API_URL = process.env.NEXT_PUBLIC_API_URL ?? '';
 
 const fields = [
   { name: 'name', label: 'Full name', autoComplete: 'name', required: true, minLength: 2, maxLength: 100 },
