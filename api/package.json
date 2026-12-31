@@ -1,0 +1,16 @@
+{
+  "name": "enquiry-api",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch --env-file-if-exists=.env --env-file-if-exists=.env.local server.js",
+    "start": "node --env-file-if-exists=.env --env-file-if-exists=.env.local server.js",
+    "db:init": "node --env-file-if-exists=.env --env-file-if-exists=.env.local init-db.js"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.4.3",
+    "@fastify/rate-limit": "^11.3.1",
+    "fastify": "^5.12.10",
+    "pg": "^8.23.1"
+  }
+}

@@ -1,0 +1,21 @@
+
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: enquiry-web
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: enquiry-web
+  template:
+    metadata:
+      labels:
+        app: enquiry-web
+    spec:
+      containers:
+        - name: web
+          image: enquiry-app-web:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 3000
