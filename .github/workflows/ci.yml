@@ -37,8 +37,8 @@ jobs:
           context: ./api
           push: ${{ github.event_name == 'push' }}
           tags: |
-            ghcr.io/${{ github.repository_owner }}/enquiry-api:latest
-            ghcr.io/${{ github.repository_owner }}/enquiry-api:${{ github.sha }}
+            ghcr.io/${{ nithinchillara }}/enquiry-api:latest
+            ghcr.io/${{ nithinchillara }}/enquiry-api:${{ github.sha }}
 
       - name: Build and push Web image
         uses: docker/build-push-action@v6
@@ -46,7 +46,8 @@ jobs:
           context: ./web
           push: ${{ github.event_name == 'push' }}
           tags: |
-            ghcr.io/${{ github.repository_owner }}/enquiry-web:latest
-            ghcr.io/${{ github.repository_owner }}/enquiry-web:${{ github.sha }}
+            ghcr.io/${{ nithinchillara }}/enquiry-web:latest
+            ghcr.io/${{ nithinchillara }}/enquiry-web:${{ github.sha }}
           build-args: |
             NEXT_PUBLIC_API_URL=http://localhost:4000
+      
