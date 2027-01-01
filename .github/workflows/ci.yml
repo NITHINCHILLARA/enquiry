@@ -3,9 +3,11 @@ name: CI/CD Pipeline
 
 on:
   push:
-    branches: [main]
+    branches:
+      - main
   pull_request:
-    branches: [main]
+    branches:
+      - main
 
 permissions:
   contents: read
@@ -17,13 +19,16 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      # Step 1: Get project source code
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Step 2: Set up Docker
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3
 
-      - name: Log in to GitHub Container Registry
+      # Step 3: Login to GitHub Container Registry
+      - name: Login to GHCR
         if: github.event_name == 'push'
         uses: docker/login-action@v3
         with:
@@ -31,23 +36,24 @@ jobs:
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Build and push API image
+      # Step 4: Build and publish Fastify API image
+      - name: Build and Push API Image
         uses: docker/build-push-action@v6
         with:
           context: ./api
           push: ${{ github.event_name == 'push' }}
           tags: |
-            ghcr.io/${{ nithinchillara }}/enquiry-api:latest
-            ghcr.io/${{ nithinchillara }}/enquiry-api:${{ github.sha }}
+            ghcr.io/nithinchillara/enquiry-api:latest
+            ghcr.io/nithinchillara/enquiry-api:${{ github.sha }}
 
-      - name: Build and push Web image
+      # Step 5: Build and publish Next.js frontend image
+      - name: Build and Push Web Image
         uses: docker/build-push-action@v6
         with:
           context: ./web
           push: ${{ github.event_name == 'push' }}
           tags: |
-            ghcr.io/${{ nithinchillara }}/enquiry-web:latest
-            ghcr.io/${{ nithinchillara }}/enquiry-web:${{ github.sha }}
+            ghcr.io/nithinchillara/enquiry-web:latest
+            ghcr.io/nithinchillara/enquiry-web:${{ github.sha }}
           build-args: |
             NEXT_PUBLIC_API_URL=http://localhost:4000
-      
