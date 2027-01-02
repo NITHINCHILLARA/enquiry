@@ -35,6 +35,8 @@ jobs:
           node --check server.js
           node --check db.js
           node --check init-db.js
+          node --check logger.js
+          node --check metrics.js
 
   build-and-push:
     name: Build and Push Docker Images

@@ -1,0 +1,64 @@
+discovery.docker "containers" {
+  host = "unix:///var/run/docker.sock"
+}
+
+discovery.relabel "enquiry_logs" {
+  targets = discovery.docker.containers.targets
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(enquiry-api|enquiry-web)"
+    action        = "keep"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "container"
+  }
+
+  rule {
+    source_labels = ["__meta_docker_container_name"]
+    regex         = "/(.*)"
+    target_label  = "service"
+  }
+}
+
+loki.source.docker "enquiry" {
+  host       = "unix:///var/run/docker.sock"
+  targets    = discovery.relabel.enquiry_logs.output
+  forward_to = [loki.process.sanitize.receiver]
+}
+
+loki.process "sanitize" {
+  # Defense-in-depth: mask any accidental PostgreSQL connection string before ingestion.
+  stage.replace {
+    expression = "postgres(?:ql)?://[^\\s'\"]+"
+    replace    = "[REDACTED_DATABASE_URL]"
+  }
+
+  # Parse structured JSON logs emitted by Fastify (Pino) and keep low-cardinality labels only.
+  stage.json {
+    expressions = {
+      level   = "level",
+      service = "service",
+      env     = "env",
+    }
+  }
+
+  stage.labels {
+    values = {
+      level   = "",
+      service = "",
+      env     = "",
+    }
+  }
+
+  forward_to = [loki.write.local.receiver]
+}
+
+loki.write "local" {
+  endpoint {
+    url = "http://loki:3100/loki/api/v1/push"
+  }
+}
